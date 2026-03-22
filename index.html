@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Break Point — Tenis del Perú</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garant:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #090907;
+      --bg2: #111110;
+      --clay: #C8451E;
+      --clay-light: #E05A2F;
+      --clay-dark: #8C2E10;
+      --cream: #F2EBE0;
+      --cream-dim: #C9C0B2;
+      --green: #1A5C38;
+      --green-light: #2A7A4E;
+      --gold: #C4913A;
+      --text: #EDE6D9;
+      --text-dim: #9B9385;
+      --border: rgba(242,235,224,0.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garant', serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      background: var(--clay);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, opacity 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(200,69,30,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.4s ease, width 0.3s, height 0.3s, opacity 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.35;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.4rem 3rem;
+      background: linear-gradient(to bottom, rgba(9,9,7,0.95) 0%, transparent 100%);
+      backdrop-filter: blur(0px);
+      transition: background 0.4s, backdrop-filter 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(9,9,7,0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: 0.08em;
+      color: var(--cream);
+      text-decoration: none;
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+    .nav-logo span { color: var(--clay); }
+    .nav-logo sup {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.45rem;
+      letter-spacing: 0.2em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      vertical-align: super;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--clay);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--clay);
+      color: var(--cream);
+      border: none;
+      padding: 0.7rem 1.6rem;
+      cursor: none;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .nav-cta:hover { background: var(--clay-light); transform: translateY(-1px); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 700px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding: 0 3rem 5rem;
+    }
+
+    /* Animated court lines background */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .court-lines {
+      position: absolute;
+      inset: 0;
+      opacity: 0.07;
+    }
+    .court-lines svg { width: 100%; height: 100%; }
+
+    /* Clay gradient */
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 75% 50%, rgba(200,69,30,0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 15% 80%, rgba(26,92,56,0.12) 0%, transparent 60%),
+        linear-gradient(160deg, #0C0B09 0%, #111008 40%, #0A0A08 100%);
+    }
+
+    /* Large decorative ball */
+    .hero-ball {
+      position: absolute;
+      right: 8%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42vw;
+      max-width: 580px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%,
+        #E8C84A 0%, #C4913A 30%, #8C5E1A 65%, #3A2208 100%);
+      opacity: 0.08;
+      animation: ballPulse 8s ease-in-out infinite;
+    }
+    @keyframes ballPulse {
+      0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.08; }
+      50% { transform: translateY(-52%) scale(1.03); opacity: 0.11; }
+    }
+
+    /* Seam lines on ball */
+    .hero-ball::before, .hero-ball::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .hero-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s 0.3s forwards ease;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 13rem);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s forwards ease;
+    }
+    .hero-title .break { display: block; }
+    .hero-title .point {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(242,235,224,0.3);
+    }
+
+    .hero-sub {
+      margin-top: 2rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.8s forwards ease;
+    }
+    .hero-tagline {
+      font-size: clamp(1rem, 1.6vw, 1.4rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--cream-dim);
+      max-width: 380px;
+      line-height: 1.5;
+    }
+    .hero-tagline strong { color: var(--clay); font-style: normal; font-weight: 600; }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      margin-left: auto;
+    }
+    .btn-primary {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--clay);
+      color: var(--cream);
+      text-decoration: none;
+      padding: 1rem 2.2rem;
+      display: inline-block;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { background: var(--clay-light); transform: translateY(-2px); }
+    .btn-secondary {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--cream-dim);
+      text-decoration: none;
+      padding: 1rem 2.2rem;
+      border: 1px solid var(--border);
+      display: inline-block;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--cream-dim); color: var(--cream); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s 1.4s forwards ease;
+    }
+    .scroll-hint span {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--clay), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.1); }
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── MARQUEE STRIP ─── */
+    .marquee-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      padding: 1rem 0;
+      background: var(--clay);
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 25s linear infinite;
+    }
+    .marquee-track span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      color: var(--cream);
+      padding: 0 2rem;
+    }
+    .marquee-track .dot {
+      color: rgba(242,235,224,0.4);
+      padding: 0;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section { position: relative; }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+    }
+    .section-body {
+      font-size: clamp(1rem, 1.2vw, 1.15rem);
+      font-weight: 300;
+      color: var(--cream-dim);
+      line-height: 1.8;
+    }
+
+    /* ─── MISSION ─── */
+    .mission {
+      padding: 8rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .mission-visual {
+      position: relative;
+      aspect-ratio: 4/5;
+    }
+    .mission-court {
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .mission-court::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(160deg,
+          rgba(200,69,30,0.05) 0%,
+          rgba(26,92,56,0.08) 100%
+        );
+    }
+    /* Court art */
+    .court-art {
+      position: absolute;
+      inset: 2rem;
+      border: 1px solid rgba(242,235,224,0.06);
+    }
+    .court-art::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px;
+      background: rgba(242,235,224,0.06);
+    }
+    .court-art::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 1px;
+      background: rgba(242,235,224,0.06);
+    }
+
+    .mission-stat-grid {
+      position: absolute;
+      bottom: -2rem;
+      right: -2rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+    }
+    .mission-stat {
+      background: var(--bg2);
+      padding: 1.5rem 2rem;
+      min-width: 120px;
+    }
+    .mission-stat .num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--clay);
+      line-height: 1;
+    }
+    .mission-stat .lbl {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 0.3rem;
+    }
+
+    .mission-content { display: flex; flex-direction: column; gap: 2rem; }
+    .mission-content .section-title { margin-bottom: 0.5rem; }
+
+    .mission-pillars {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-top: 1rem;
+    }
+    .pillar {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.2rem;
+      padding: 1.2rem;
+      border: 1px solid var(--border);
+      transition: border-color 0.3s;
+    }
+    .pillar:hover { border-color: rgba(200,69,30,0.3); }
+    .pillar-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+    .pillar-text h4 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 0.4rem;
+    }
+    .pillar-text p {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    /* ─── PLAYERS ─── */
+    .players-section {
+      padding: 8rem 3rem;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .players-header {
+      max-width: 1400px;
+      margin: 0 auto 4rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .players-header-text {}
+    .players-header-note {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--text-dim);
+      max-width: 280px;
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .players-grid {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      background: var(--border);
+    }
+    .player-card {
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 3/4;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem;
+      transition: transform 0.4s ease;
+    }
+    .player-card:hover { transform: scale(0.99); z-index: 2; }
+    .player-card:hover .player-overlay { opacity: 1; }
+    .player-card:hover .player-rank { color: var(--clay); }
+
+    /* Player abstract portrait */
+    .player-portrait {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .player-1 .player-portrait {
+      background: radial-gradient(ellipse 60% 80% at 50% 30%,
+        rgba(200,69,30,0.25) 0%, transparent 70%);
+    }
+    .player-2 .player-portrait {
+      background: radial-gradient(ellipse 60% 80% at 50% 30%,
+        rgba(26,92,56,0.3) 0%, transparent 70%);
+    }
+    .player-3 .player-portrait {
+      background: radial-gradient(ellipse 60% 80% at 50% 30%,
+        rgba(196,145,58,0.25) 0%, transparent 70%);
+    }
+
+    /* Large jersey number as design element */
+    .player-number {
+      position: absolute;
+      top: -0.5rem;
+      right: 1.5rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14rem;
+      line-height: 1;
+      color: rgba(242,235,224,0.04);
+      pointer-events: none;
+      user-select: none;
+    }
+    .player-1 .player-number { color: rgba(200,69,30,0.08); }
+    .player-2 .player-number { color: rgba(26,92,56,0.1); }
+    .player-3 .player-number { color: rgba(196,145,58,0.08); }
+
+    /* Abstract player silhouette art */
+    .player-silhouette {
+      position: absolute;
+      bottom: 30%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0.12;
+    }
+
+    .player-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9,9,7,0.8) 0%, transparent 50%);
+      opacity: 0.5;
+      transition: opacity 0.4s;
+    }
+
+    .player-info { position: relative; z-index: 2; }
+    .player-rank {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+      transition: color 0.3s;
+    }
+    .player-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      line-height: 1;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+    .player-name span { display: block; }
+    .player-name .last { font-size: 3.5rem; }
+    .player-specialty {
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--cream-dim);
+      margin-top: 0.5rem;
+      font-weight: 300;
+    }
+    .player-tag {
+      display: inline-block;
+      margin-top: 1rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--clay);
+      color: var(--cream);
+      padding: 0.3rem 0.8rem;
+    }
+
+    /* ─── PRODUCTS ─── */
+    .products-section {
+      padding: 8rem 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .products-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 4rem;
+    }
+    .products-nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .tab-btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.2rem;
+      cursor: none;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--clay);
+      border-color: var(--clay);
+      color: var(--cream);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    .product-card {
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+    .product-card:hover { background: var(--bg2); }
+    .product-card:hover .product-img-area::after { opacity: 0.6; }
+    .product-card:hover .product-view { opacity: 1; transform: translateY(0); }
+
+    .product-img-area {
+      aspect-ratio: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .product-img-area::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(200,69,30,0.15) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    /* Product icon art */
+    .prod-icon {
+      font-size: 4rem;
+      opacity: 0.2;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .product-card:hover .prod-icon { opacity: 0.35; transform: scale(1.1) rotate(-5deg); }
+
+    .product-badge {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.45rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--clay);
+      color: var(--cream);
+      padding: 0.25rem 0.6rem;
+      z-index: 2;
+    }
+    .product-badge.new { background: var(--green); }
+    .product-badge.collab { background: var(--gold); color: var(--bg); }
+
+    .product-view {
+      position: absolute;
+      bottom: 1rem; left: 50%; transform: translateX(-50%) translateY(10px);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--cream);
+      color: var(--bg);
+      padding: 0.5rem 1.2rem;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 3;
+    }
+
+    .product-info { padding: 1.2rem 1.5rem 1.5rem; border-top: 1px solid var(--border); }
+    .product-brand {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.3rem;
+    }
+    .product-name {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+    .product-price {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--clay);
+      letter-spacing: 0.05em;
+    }
+    .product-price .original {
+      color: var(--text-dim);
+      text-decoration: line-through;
+      margin-left: 0.5rem;
+      font-size: 0.65rem;
+    }
+
+    /* ─── CATEGORIES FULL WIDTH ─── */
+    .categories-section {
+      padding: 0 3rem 8rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1.5px;
+      background: var(--border);
+    }
+    .cat-card {
+      background: var(--bg2);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2.5rem;
+      min-height: 240px;
+      text-decoration: none;
+      cursor: none;
+      transition: background 0.3s;
+    }
+    .cat-card:hover { background: #17170F; }
+    .cat-card:hover .cat-arrow { transform: translateX(6px); }
+
+    .cat-card-1 { grid-row: span 2; min-height: 500px; }
+
+    .cat-bg-num {
+      position: absolute;
+      top: 0; right: 1rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 10rem;
+      line-height: 1;
+      color: rgba(242,235,224,0.03);
+      pointer-events: none;
+    }
+    .cat-card-1 .cat-bg-num { font-size: 20rem; color: rgba(200,69,30,0.04); }
+
+    .cat-card-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 0.5rem;
+    }
+    .cat-card-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      line-height: 1;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+    .cat-card-1 .cat-card-name { font-size: clamp(2.5rem, 4.5vw, 4rem); }
+
+    .cat-card-desc {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      font-style: italic;
+      margin-top: 0.5rem;
+      font-weight: 300;
+    }
+    .cat-arrow {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--clay);
+      margin-top: 1.2rem;
+      transition: transform 0.3s;
+    }
+
+    /* ─── BRANDS ─── */
+    .brands-section {
+      padding: 6rem 3rem;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+    .brands-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .brands-header { text-align: center; margin-bottom: 4rem; }
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    .brand-item {
+      background: var(--bg);
+      padding: 2.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      transition: background 0.3s;
+    }
+    .brand-item:hover { background: #0F0F0D; }
+    .brand-item span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.1em;
+      color: rgba(242,235,224,0.2);
+      transition: color 0.3s;
+    }
+    .brand-item:hover span { color: var(--cream-dim); }
+
+    /* ─── WHY BREAK POINT ─── */
+    .why-section {
+      padding: 8rem 3rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 6rem;
+      align-items: start;
+      margin-top: 4rem;
+    }
+    .why-sticky {
+      position: sticky;
+      top: 8rem;
+    }
+    .why-intro {
+      font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--cream-dim);
+    }
+    .why-intro strong { color: var(--clay); font-style: normal; }
+    .divider-line {
+      width: 40px;
+      height: 1px;
+      background: var(--clay);
+      margin: 2rem 0;
+    }
+
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .feature-item {
+      display: grid;
+      grid-template-columns: 4rem 1fr;
+      gap: 2rem;
+      padding: 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+      transition: border-color 0.3s;
+    }
+    .feature-item:first-child { border-top: 1px solid var(--border); }
+    .feature-item:hover { border-color: rgba(200,69,30,0.2); }
+    .feature-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: rgba(200,69,30,0.3);
+      line-height: 1;
+      padding-top: 0.2rem;
+    }
+    .feature-content h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .feature-content p {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ─── CTA BANNER ─── */
+    .cta-banner {
+      position: relative;
+      overflow: hidden;
+      padding: 8rem 3rem;
+      background: var(--clay);
+      text-align: center;
+    }
+    .cta-banner::before {
+      content: 'BREAK';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22vw;
+      color: rgba(255,255,255,0.06);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .cta-banner .section-label { color: rgba(242,235,224,0.7); justify-content: center; display: flex; }
+    .cta-banner .section-title { color: var(--cream); margin: 0.5rem 0 1.5rem; }
+    .cta-banner p {
+      font-size: 1.1rem;
+      font-style: italic;
+      color: rgba(242,235,224,0.8);
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; }
+    .btn-dark {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--bg);
+      color: var(--cream);
+      text-decoration: none;
+      padding: 1rem 2.5rem;
+      display: inline-block;
+      transition: background 0.2s;
+    }
+    .btn-dark:hover { background: #1A1A18; }
+    .btn-outline-white {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--cream);
+      text-decoration: none;
+      padding: 1rem 2.5rem;
+      border: 1px solid rgba(242,235,224,0.4);
+      display: inline-block;
+      transition: border-color 0.2s;
+    }
+    .btn-outline-white:hover { border-color: var(--cream); }
+
+    /* ─── NEWSLETTER ─── */
+    .newsletter-section {
+      padding: 6rem 3rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .newsletter-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 0;
+    }
+    .newsletter-form input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-right: none;
+      color: var(--text);
+      font-family: 'Cormorant Garant', serif;
+      font-size: 1rem;
+      padding: 1rem 1.5rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .newsletter-form input::placeholder { color: var(--text-dim); font-style: italic; }
+    .newsletter-form input:focus { border-color: rgba(200,69,30,0.4); }
+    .newsletter-form button {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: var(--clay);
+      color: var(--cream);
+      border: none;
+      padding: 1rem 2rem;
+      cursor: none;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .newsletter-form button:hover { background: var(--clay-light); }
+
+    .newsletter-social {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .social-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .social-link:hover { color: var(--clay); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 4rem 3rem 3rem;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      padding-bottom: 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-logo-area .nav-logo { font-size: 2rem; display: inline-flex; }
+    .footer-desc {
+      margin-top: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+      font-style: italic;
+      font-weight: 300;
+    }
+
+    .footer-col h5 {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-col ul a {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-col ul a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2rem;
+    }
+    .footer-copy {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    .footer-legal {
+      display: flex;
+      gap: 2rem;
+    }
+    .footer-legal a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-legal a:hover { color: var(--cream); }
+
+    /* ─── ANIMATIONS / INTERSECTION ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-left.visible { opacity: 1; transform: none; }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+    /* Stagger delays */
+    .d1 { transition-delay: 0.1s; }
+    .d2 { transition-delay: 0.2s; }
+    .d3 { transition-delay: 0.3s; }
+    .d4 { transition-delay: 0.4s; }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 1024px) {
+      .mission { grid-template-columns: 1fr; gap: 4rem; }
+      .mission-visual { max-width: 500px; }
+      .players-grid { grid-template-columns: 1fr 1fr; }
+      .player-card:nth-child(3) { grid-column: span 2; }
+      .player-card:nth-child(3) { aspect-ratio: 2/1; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+      .cat-grid { grid-template-columns: 1fr 1fr; }
+      .cat-card-1 { grid-column: span 2; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .why-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .brands-grid { grid-template-columns: repeat(3, 1fr); }
+      .newsletter-inner { grid-template-columns: 1fr; gap: 3rem; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 0 1.5rem 4rem; }
+      .hero-sub { flex-direction: column; align-items: flex-start; gap: 2rem; }
+      .hero-actions { margin-left: 0; }
+      .mission, .products-section, .categories-section, .why-section { padding: 5rem 1.5rem; }
+      .players-section { padding: 5rem 1.5rem; }
+      .players-grid { grid-template-columns: 1fr; }
+      .player-card:nth-child(3) { grid-column: span 1; }
+      .player-card:nth-child(3) { aspect-ratio: 3/4; }
+      .cat-grid { grid-template-columns: 1fr; }
+      .cat-card-1 { grid-column: span 1; }
+      .footer-top { grid-template-columns: 1fr; gap: 2.5rem; }
+      .brands-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav id="navbar">
+    <a class="nav-logo" href="#">
+      BREAK<span>POINT</span><sup>PE</sup>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#productos">Raquetas</a></li>
+      <li><a href="#productos">Zapatillas</a></li>
+      <li><a href="#productos">Ropa</a></li>
+      <li><a href="#productos">Accesorios</a></li>
+      <li><a href="#jugadores">Embajadores</a></li>
+      <li><a href="#nosotros">Nosotros</a></li>
+    </ul>
+    <button class="nav-cta">Tienda →</button>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-gradient"></div>
+      <div class="court-lines">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Court outline -->
+          <rect x="180" y="80" width="1080" height="740" stroke="white" stroke-width="1.5"/>
+          <!-- Service boxes -->
+          <line x1="180" y1="450" x2="1260" y2="450" stroke="white" stroke-width="1"/>
+          <line x1="720" y1="80" x2="720" y2="820" stroke="white" stroke-width="1"/>
+          <line x1="180" y1="230" x2="1260" y2="230" stroke="white" stroke-width="0.8"/>
+          <line x1="180" y1="670" x2="1260" y2="670" stroke="white" stroke-width="0.8"/>
+          <!-- Center mark -->
+          <line x1="715" y1="447" x2="725" y2="447" stroke="white" stroke-width="1.5"/>
+          <!-- Net -->
+          <line x1="180" y1="450" x2="1260" y2="450" stroke="white" stroke-width="2" stroke-dasharray="8,4"/>
+          <!-- Diagonals -->
+          <line x1="180" y1="80" x2="1260" y2="820" stroke="white" stroke-width="0.5" stroke-dasharray="4,8" opacity="0.4"/>
+          <line x1="1260" y1="80" x2="180" y2="820" stroke="white" stroke-width="0.5" stroke-dasharray="4,8" opacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="hero-ball"></div>
+
+    <div class="hero-label">Lima, Perú · Est. 2024</div>
+    <h1 class="hero-title">
+      <span class="break">BREAK</span>
+      <span class="point">POINT</span>
+    </h1>
+    <div class="hero-sub">
+      <p class="hero-tagline">
+        La tienda de tenis más exclusiva del Perú.<br/>
+        <strong>Forjando campeones, expandiendo el deporte.</strong>
+      </p>
+      <div class="hero-actions">
+        <a href="#productos" class="btn-primary">Ver colección</a>
+        <a href="#nosotros" class="btn-secondary">Nuestra misión</a>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span>Descubrir</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ─── MARQUEE ─── -->
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <span>RAQUETAS</span><span class="dot">·</span>
+      <span>ZAPATILLAS</span><span class="dot">·</span>
+      <span>ENCORDADO PROFESIONAL</span><span class="dot">·</span>
+      <span>WILSON</span><span class="dot">·</span>
+      <span>BABOLAT</span><span class="dot">·</span>
+      <span>HEAD</span><span class="dot">·</span>
+      <span>TENIS PERUANO</span><span class="dot">·</span>
+      <span>BREAK POINT PE</span><span class="dot">·</span>
+      <span>RAQUETAS</span><span class="dot">·</span>
+      <span>ZAPATILLAS</span><span class="dot">·</span>
+      <span>ENCORDADO PROFESIONAL</span><span class="dot">·</span>
+      <span>WILSON</span><span class="dot">·</span>
+      <span>BABOLAT</span><span class="dot">·</span>
+      <span>HEAD</span><span class="dot">·</span>
+      <span>TENIS PERUANO</span><span class="dot">·</span>
+      <span>BREAK POINT PE</span><span class="dot">·</span>
+    </div>
+  </div>
+
+  <!-- ─── MISSION ─── -->
+  <div class="mission" id="nosotros">
+    <div class="mission-visual reveal-left">
+      <div class="mission-court">
+        <div class="court-art">
+          <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.3" viewBox="0 0 400 500" fill="none">
+            <!-- Abstract racket shape -->
+            <ellipse cx="200" cy="200" rx="120" ry="150" stroke="#C8451E" stroke-width="1"/>
+            <ellipse cx="200" cy="200" rx="80" ry="105" stroke="#C8451E" stroke-width="0.5" stroke-dasharray="4,6"/>
+            <line x1="200" y1="350" x2="200" y2="480" stroke="#C8451E" stroke-width="2"/>
+            <!-- String grid -->
+            <line x1="130" y1="200" x2="270" y2="200" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="135" y1="170" x2="265" y2="170" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="147" y1="140" x2="253" y2="140" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="130" y1="230" x2="270" y2="230" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="135" y1="260" x2="265" y2="260" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="147" y1="290" x2="253" y2="290" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="200" y1="65" x2="200" y2="340" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="170" y1="70" x2="170" y2="338" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="140" y1="90" x2="140" y2="330" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="230" y1="70" x2="230" y2="338" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <line x1="260" y1="90" x2="260" y2="330" stroke="rgba(200,69,30,0.4)" stroke-width="0.5"/>
+            <!-- Ball -->
+            <circle cx="310" cy="100" r="30" stroke="#C8451E" stroke-width="1" fill="none"/>
+            <path d="M285 85 Q310 100 285 115" stroke="#C8451E" stroke-width="0.5" fill="none"/>
+            <path d="M335 85 Q310 100 335 115" stroke="#C8451E" stroke-width="0.5" fill="none"/>
+          </svg>
+        </div>
+      </div>
+      <div class="mission-stat-grid">
+        <div class="mission-stat">
+          <div class="num">10+</div>
+          <div class="lbl">Años de misión</div>
+        </div>
+        <div class="mission-stat">
+          <div class="num">3</div>
+          <div class="lbl">Embajadores top</div>
+        </div>
+        <div class="mission-stat">
+          <div class="num">500+</div>
+          <div class="lbl">Productos</div>
+        </div>
+        <div class="mission-stat">
+          <div class="num">24/7</div>
+          <div class="lbl">Soporte Lima</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mission-content">
+      <div class="reveal">
+        <div class="section-label">// Nuestra misión</div>
+        <h2 class="section-title">EL TENIS<br/>ES NUESTRO<br/>JUEGO</h2>
+      </div>
+      <p class="section-body reveal d1">
+        Break Point nació con una sola obsesión: hacer del tenis el deporte más vibrante del Perú en la próxima década. No somos solo una tienda, somos el punto de partida de una revolución deportiva.
+      </p>
+      <div class="mission-pillars">
+        <div class="pillar reveal d1">
+          <div class="pillar-icon">🎾</div>
+          <div class="pillar-text">
+            <h4>Equipo de élite</h4>
+            <p>Selección curada de las mejores marcas mundiales: Wilson, Babolat, Head, Yonex y Dunlop. Todo lo que un campeón necesita, en un solo lugar.</p>
+          </div>
+        </div>
+        <div class="pillar reveal d2">
+          <div class="pillar-icon">🇵🇪</div>
+          <div class="pillar-text">
+            <h4>Hecho para Perú</h4>
+            <p>Alianzas con los mejores tenistas peruanos del momento: Ignacio Buse, Juan Pablo Varillas y Gonzalo Bueno. Su juego, nuestra inspiración.</p>
+          </div>
+        </div>
+        <div class="pillar reveal d3">
+          <div class="pillar-icon">⚡</div>
+          <div class="pillar-text">
+            <h4>Encordado profesional</h4>
+            <p>Servicio de encordado a nivel de tour con máquinas de precisión. El mismo tensado que usan los pros, disponible para ti.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PLAYERS ─── -->
+  <section class="players-section" id="jugadores">
+    <div class="players-header reveal">
+      <div class="players-header-text">
+        <div class="section-label">// Embajadores Break Point</div>
+        <h2 class="section-title">LOS MEJORES<br/>DEL PERÚ</h2>
+      </div>
+      <p class="players-header-note">
+        <em>Alianzas con los tenistas peruanos que están poniendo al país en el mapa mundial del tenis.</em>
+      </p>
+    </div>
+
+    <div class="players-grid">
+      <!-- Buse -->
+      <div class="player-card player-1 reveal d1">
+        <div class="player-portrait"></div>
+        <div class="player-number">01</div>
+        <svg class="player-silhouette" width="160" height="220" viewBox="0 0 160 220" fill="none">
+          <ellipse cx="80" cy="25" rx="22" ry="22" fill="rgba(200,69,30,0.3)"/>
+          <path d="M50 60 Q80 50 110 60 L120 120 Q80 130 40 120 Z" fill="rgba(200,69,30,0.2)"/>
+          <path d="M40 120 L25 180" stroke="rgba(200,69,30,0.3)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M120 120 L135 180" stroke="rgba(200,69,30,0.3)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M55 120 L50 210" stroke="rgba(200,69,30,0.3)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M105 120 L110 210" stroke="rgba(200,69,30,0.3)" stroke-width="8" stroke-linecap="round"/>
+          <!-- Racket arm -->
+          <path d="M110 80 L145 50" stroke="rgba(200,69,30,0.4)" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="152" cy="43" rx="15" ry="20" stroke="rgba(200,69,30,0.5)" stroke-width="1.5" fill="none" transform="rotate(-30 152 43)"/>
+        </svg>
+        <div class="player-overlay"></div>
+        <div class="player-info">
+          <div class="player-rank">🇵🇪 Top 400 ATP · Embajador Break Point</div>
+          <div class="player-name">
+            <span>Ignacio</span>
+            <span class="last">Buse</span>
+          </div>
+          <p class="player-specialty">Precision baseline player. Rising Peruvian star.</p>
+          <span class="player-tag">Embajador Oficial</span>
+        </div>
+      </div>
+
+      <!-- Varillas -->
+      <div class="player-card player-2 reveal d2">
+        <div class="player-portrait"></div>
+        <div class="player-number">02</div>
+        <svg class="player-silhouette" width="160" height="220" viewBox="0 0 160 220" fill="none">
+          <ellipse cx="80" cy="25" rx="22" ry="22" fill="rgba(26,92,56,0.4)"/>
+          <path d="M50 60 Q80 50 110 60 L120 120 Q80 130 40 120 Z" fill="rgba(26,92,56,0.25)"/>
+          <path d="M40 120 L25 180" stroke="rgba(26,92,56,0.4)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M120 120 L135 180" stroke="rgba(26,92,56,0.4)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M55 120 L50 210" stroke="rgba(26,92,56,0.4)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M105 120 L110 210" stroke="rgba(26,92,56,0.4)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M40 75 L10 55" stroke="rgba(26,92,56,0.5)" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="5" cy="48" rx="15" ry="20" stroke="rgba(26,92,56,0.6)" stroke-width="1.5" fill="none" transform="rotate(25 5 48)"/>
+        </svg>
+        <div class="player-overlay"></div>
+        <div class="player-info">
+          <div class="player-rank">🇵🇪 Top 80 ATP · Clay Court Specialist</div>
+          <div class="player-name">
+            <span>Juan Pablo</span>
+            <span class="last">Varillas</span>
+          </div>
+          <p class="player-specialty">El mejor tenista peruano de la historia moderna.</p>
+          <span class="player-tag">Embajador Oficial</span>
+        </div>
+      </div>
+
+      <!-- Gonzalo Bueno -->
+      <div class="player-card player-3 reveal d3">
+        <div class="player-portrait"></div>
+        <div class="player-number">03</div>
+        <svg class="player-silhouette" width="160" height="220" viewBox="0 0 160 220" fill="none">
+          <ellipse cx="80" cy="25" rx="22" ry="22" fill="rgba(196,145,58,0.35)"/>
+          <path d="M50 60 Q80 50 110 60 L120 120 Q80 130 40 120 Z" fill="rgba(196,145,58,0.2)"/>
+          <path d="M40 120 L25 180" stroke="rgba(196,145,58,0.35)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M120 120 L135 180" stroke="rgba(196,145,58,0.35)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M55 120 L50 210" stroke="rgba(196,145,58,0.35)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M105 120 L110 210" stroke="rgba(196,145,58,0.35)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M115 70 L148 88" stroke="rgba(196,145,58,0.5)" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="155" cy="95" rx="15" ry="20" stroke="rgba(196,145,58,0.6)" stroke-width="1.5" fill="none" transform="rotate(-15 155 95)"/>
+        </svg>
+        <div class="player-overlay"></div>
+        <div class="player-info">
+          <div class="player-rank">🇵🇪 ITF Futures · Next Generation</div>
+          <div class="player-name">
+            <span>Gonzalo</span>
+            <span class="last">Bueno</span>
+          </div>
+          <p class="player-specialty">The future of Peruvian tennis. Power and finesse.</p>
+          <span class="player-tag">Embajador Oficial</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PRODUCTS ─── -->
+  <section class="products-section" id="productos">
+    <div class="products-header">
+      <div>
+        <div class="section-label reveal">// Colección 2025</div>
+        <h2 class="section-title reveal d1">EQUIPAMIENTO<br/>DE ÉLITE</h2>
+      </div>
+      <div class="products-nav">
+        <button class="tab-btn active">Todos</button>
+        <button class="tab-btn">Raquetas</button>
+        <button class="tab-btn">Calzado</button>
+        <button class="tab-btn">Ropa</button>
+      </div>
+    </div>
+
+    <div class="products-grid">
+      <!-- Product 1 -->
+      <div class="product-card reveal d1">
+        <div class="product-img-area">
+          <div class="prod-icon">🎾</div>
+          <span class="product-badge new">Nuevo</span>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Wilson</div>
+          <div class="product-name">Blade 98 v9 18×20</div>
+          <div class="product-price">S/. 1,290 <span class="original">S/. 1,490</span></div>
+        </div>
+      </div>
+      <!-- Product 2 -->
+      <div class="product-card reveal d2">
+        <div class="product-img-area">
+          <div class="prod-icon">🏓</div>
+          <span class="product-badge collab">Collab</span>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Babolat</div>
+          <div class="product-name">Pure Aero 2024 × Varillas Ed.</div>
+          <div class="product-price">S/. 1,450</div>
+        </div>
+      </div>
+      <!-- Product 3 -->
+      <div class="product-card reveal d3">
+        <div class="product-img-area">
+          <div class="prod-icon">👟</div>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Nike</div>
+          <div class="product-name">Air Zoom Vapor Pro 2 Clay</div>
+          <div class="product-price">S/. 680</div>
+        </div>
+      </div>
+      <!-- Product 4 -->
+      <div class="product-card reveal d4">
+        <div class="product-img-area">
+          <div class="prod-icon">👕</div>
+          <span class="product-badge new">2025</span>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Head</div>
+          <div class="product-name">Speed Pro T-Shirt Colección Lima</div>
+          <div class="product-price">S/. 190</div>
+        </div>
+      </div>
+      <!-- Product 5 -->
+      <div class="product-card reveal d1">
+        <div class="product-img-area">
+          <div class="prod-icon">🎯</div>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Yonex</div>
+          <div class="product-name">VCORE Pro 97 310g</div>
+          <div class="product-price">S/. 1,180</div>
+        </div>
+      </div>
+      <!-- Product 6 -->
+      <div class="product-card reveal d2">
+        <div class="product-img-area">
+          <div class="prod-icon">🎒</div>
+          <span class="product-badge collab">Collab</span>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Wilson</div>
+          <div class="product-name">Tour Pro Backpack Break Point Ed.</div>
+          <div class="product-price">S/. 420</div>
+        </div>
+      </div>
+      <!-- Product 7 -->
+      <div class="product-card reveal d3">
+        <div class="product-img-area">
+          <div class="prod-icon">🔄</div>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Luxilon</div>
+          <div class="product-name">ALU Power 125 — Pack 12m</div>
+          <div class="product-price">S/. 95</div>
+        </div>
+      </div>
+      <!-- Product 8 -->
+      <div class="product-card reveal d4">
+        <div class="product-img-area">
+          <div class="prod-icon">⚪</div>
+          <span class="product-view">Ver producto →</span>
+        </div>
+        <div class="product-info">
+          <div class="product-brand">Dunlop</div>
+          <div class="product-name">Fort All Court X 18 — Caja</div>
+          <div class="product-price">S/. 280</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CATEGORIES ─── -->
+  <div class="categories-section">
+    <div class="cat-grid">
+      <a class="cat-card cat-card-1 reveal" href="#">
+        <div class="cat-bg-num">R</div>
+        <div class="cat-card-label">01 — Categoría principal</div>
+        <div class="cat-card-name">RAQUETAS</div>
+        <p class="cat-card-desc">Wilson, Babolat, Head, Yonex, Dunlop — toda la élite del tour en Lima.</p>
+        <span class="cat-arrow">Explorar colección →</span>
+      </a>
+      <a class="cat-card reveal d1" href="#">
+        <div class="cat-bg-num">Z</div>
+        <div class="cat-card-label">02</div>
+        <div class="cat-card-name">ZAPATILLAS</div>
+        <p class="cat-card-desc">Clay, hierba y dura.</p>
+        <span class="cat-arrow">Ver →</span>
+      </a>
+      <a class="cat-card reveal d2" href="#">
+        <div class="cat-bg-num">P</div>
+        <div class="cat-card-label">03</div>
+        <div class="cat-card-name">PELOTAS</div>
+        <p class="cat-card-desc">Entrenamiento y competencia.</p>
+        <span class="cat-arrow">Ver →</span>
+      </a>
+      <a class="cat-card reveal d1" href="#">
+        <div class="cat-bg-num">R</div>
+        <div class="cat-card-label">04</div>
+        <div class="cat-card-name">ROPA</div>
+        <p class="cat-card-desc">Colecciones 2025 para hombre, mujer y junior.</p>
+        <span class="cat-arrow">Ver →</span>
+      </a>
+      <a class="cat-card reveal d2" href="#">
+        <div class="cat-bg-num">A</div>
+        <div class="cat-card-label">05</div>
+        <div class="cat-card-name">ACCESORIOS</div>
+        <p class="cat-card-desc">Grips, overgrips, antivibradores y bolsas.</p>
+        <span class="cat-arrow">Ver →</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ─── BRANDS ─── -->
+  <section class="brands-section">
+    <div class="brands-inner">
+      <div class="brands-header reveal">
+        <div class="section-label">// Marcas oficiales</div>
+        <h2 class="section-title">DISTRIBUIDORES<br/>AUTORIZADOS</h2>
+      </div>
+      <div class="brands-grid">
+        <div class="brand-item"><span>WILSON</span></div>
+        <div class="brand-item"><span>BABOLAT</span></div>
+        <div class="brand-item"><span>HEAD</span></div>
+        <div class="brand-item"><span>YONEX</span></div>
+        <div class="brand-item"><span>DUNLOP</span></div>
+        <div class="brand-item"><span>NIKE</span></div>
+        <div class="brand-item"><span>ADIDAS</span></div>
+        <div class="brand-item"><span>LUXILON</span></div>
+        <div class="brand-item"><span>TECNIFIBRE</span></div>
+        <div class="brand-item"><span>PRINCE</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── WHY BREAK POINT ─── -->
+  <section class="why-section">
+    <div>
+      <div class="section-label reveal">// Por qué Break Point</div>
+      <h2 class="section-title reveal d1">LA DIFERENCIA<br/>ES REAL</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-sticky reveal">
+        <p class="why-intro">
+          En Break Point no vendemos productos. <strong>Construimos tenistas.</strong> Desde el junior que toma su primera raqueta hasta el profesional que compite en torneos ATP, tenemos todo lo que necesitas — y el conocimiento para respaldar cada elección.
+        </p>
+        <div class="divider-line"></div>
+        <p class="why-intro" style="font-size:0.9rem;">
+          Con sede en Lima y envíos a todo el Perú.
+        </p>
+      </div>
+      <div class="features-list">
+        <div class="feature-item reveal">
+          <div class="feature-num">01</div>
+          <div class="feature-content">
+            <h3>ENCORDADO PROFESIONAL</h3>
+            <p>Máquinas de encordado computarizado de última generación. El mismo nivel que los técnicos de los torneos Grand Slam, disponible en Lima para ti o para tu academia.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal d1">
+          <div class="feature-num">02</div>
+          <div class="feature-content">
+            <h3>ASESORÍA PERSONALIZADA</h3>
+            <p>Nuestro equipo son tenistas, no vendedores. Te ayudamos a encontrar la raqueta, las cuerdas y el calzado exactos para tu juego, nivel y superficie preferida.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal d2">
+          <div class="feature-num">03</div>
+          <div class="feature-content">
+            <h3>ENTREGA EXPRESS LIMA</h3>
+            <p>Envío gratuito en pedidos mayores a S/. 500. Entrega en 24 horas en Lima Metropolitana, y envíos a todo el Perú con seguimiento en tiempo real.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal d3">
+          <div class="feature-num">04</div>
+          <div class="feature-content">
+            <h3>PROGRAMA CLUBES Y ACADEMIAS</h3>
+            <p>Precios especiales y condiciones exclusivas para academias de tenis, clubes y federaciones. Sé parte de la red Break Point y expande el tenis juntos.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal d4">
+          <div class="feature-num">05</div>
+          <div class="feature-content">
+            <h3>PRODUCTOS EXCLUSIVOS</h3>
+            <p>Ediciones limitadas con nuestros embajadores. Artículos y colecciones que no encontrarás en ningún otro lugar del Perú.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA BANNER ─── -->
+  <section class="cta-banner">
+    <div class="section-label">// Únete al movimiento</div>
+    <h2 class="section-title">COMIENZA<br/>TU JUEGO</h2>
+    <p>Juega con el equipo de los campeones peruanos. Descubre la colección completa o visítanos en Lima.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-dark">Tienda online →</a>
+      <a href="#" class="btn-outline-white">Visítanos</a>
+    </div>
+  </section>
+
+  <!-- ─── NEWSLETTER ─── -->
+  <section class="newsletter-section">
+    <div class="newsletter-inner">
+      <div class="reveal">
+        <div class="section-label">// Mantente al día</div>
+        <h3 class="section-title" style="font-size:clamp(1.8rem,3vw,2.8rem)">NOTICIAS,<br/>DROPS Y MÁS</h3>
+        <p class="section-body" style="margin-top:1rem;font-size:0.95rem;">Sé el primero en enterarte de nuevos productos, colaboraciones con nuestros embajadores y torneos en Perú.</p>
+      </div>
+      <div class="reveal d1">
+        <form class="newsletter-form" onsubmit="return false">
+          <input type="email" placeholder="tu@correo.com" />
+          <button type="submit">Suscribirse →</button>
+        </form>
+        <div class="newsletter-social">
+          <a href="#" class="social-link">Instagram</a>
+          <a href="#" class="social-link">Facebook</a>
+          <a href="#" class="social-link">TikTok</a>
+          <a href="#" class="social-link">WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-logo-area">
+          <a class="nav-logo" href="#">BREAK<span>POINT</span><sup>PE</sup></a>
+          <p class="footer-desc">
+            La tienda de tenis más exclusiva del Perú. Aliados con los mejores tenistas peruanos del circuito, con la misión de expandir el deporte en la próxima década.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h5>Tienda</h5>
+          <ul>
+            <li><a href="#">Raquetas</a></li>
+            <li><a href="#">Zapatillas</a></li>
+            <li><a href="#">Pelotas</a></li>
+            <li><a href="#">Ropa</a></li>
+            <li><a href="#">Accesorios</a></li>
+            <li><a href="#">Encordado</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Marca</h5>
+          <ul>
+            <li><a href="#">Nuestra misión</a></li>
+            <li><a href="#">Embajadores</a></li>
+            <li><a href="#">Academias & Clubes</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Prensa</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Ayuda</h5>
+          <ul>
+            <li><a href="#">Contacto</a></li>
+            <li><a href="#">Envíos y devoluciones</a></li>
+            <li><a href="#">Guía de tallas</a></li>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">WhatsApp</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2025 Break Point PE — Lima, Perú. Todos los derechos reservados.</span>
+        <div class="footer-legal">
+          <a href="#">Privacidad</a>
+          <a href="#">Términos</a>
+          <a href="#">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ─── Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+        ring.style.width = '60px';
+        ring.style.height = '60px';
+        ring.style.borderColor = 'rgba(200,69,30,0.8)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+        ring.style.borderColor = 'rgba(200,69,30,0.5)';
+      });
+    });
+
+    // ─── Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // ─── Intersection Observer reveals
+    const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-scale');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ─── Product tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // ─── Hero title parallax on scroll
+    const heroTitle = document.querySelector('.hero-title');
+    const heroLabel = document.querySelector('.hero-label');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (heroTitle) heroTitle.style.transform = `translateY(${y * 0.3}px)`;
+      if (heroLabel) heroLabel.style.transform = `translateY(${y * 0.15}px)`;
+    }, { passive: true });
+
+    // ─── Player cards tilt
+    document.querySelectorAll('.player-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(800px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) scale(0.99)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // ─── Counter animation
+    function animateCount(el, target, suffix = '') {
+      let start = 0;
+      const duration = 1800;
+      const step = timestamp => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(eased * target) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    const statsObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const nums = e.target.querySelectorAll('.mission-stat .num');
+          const targets = [10, 3, 500, 24];
+          const suffixes = ['+', '', '+', '/7'];
+          nums.forEach((el, i) => animateCount(el, targets[i], suffixes[i]));
+          statsObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    const statGrid = document.querySelector('.mission-stat-grid');
+    if (statGrid) statsObserver.observe(statGrid);
+  </script>
+</body>
+</html>
